@@ -5,7 +5,6 @@ import {
   GitBranch,
   Lightbulb,
   FileText,
-  Sun,
 } from "lucide-react";
 import { SignalField } from "@/shared/brand/SignalField";
 import { SpydrMark } from "@/shared/brand/SpydrMark";
@@ -19,11 +18,6 @@ import "./marketing-splash.css";
  */
 
 const strands = [
-  {
-    icon: Sun,
-    title: "Today",
-    body: "See what needs you now",
-  },
   {
     icon: FolderKanban,
     title: "Work",
@@ -153,7 +147,7 @@ export default function MarketingScreen() {
 
         <div className="marketing-splash__nav-actions">
           {signedIn ? (
-            <Link to="/today" className="marketing-splash__nav-cta">
+            <Link to="/work" className="marketing-splash__nav-cta">
               Open Spydr
             </Link>
           ) : (
@@ -186,7 +180,7 @@ export default function MarketingScreen() {
           </p>
           <div className="marketing-splash__ctas">
             {signedIn ? (
-              <Link to="/today" className="marketing-splash__btn-primary">
+              <Link to="/work" className="marketing-splash__btn-primary">
                 Open Spydr
               </Link>
             ) : (

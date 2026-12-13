@@ -27,7 +27,7 @@
           var match = document.cookie.match(/(?:^|;\s*)__client_uat=([^;]*)/);
           var value = match ? decodeURIComponent(match[1]) : "";
           if (value && value !== "0") {
-            location.replace("/today");
+            location.replace("/work");
           }
         } catch (_) {}
       })();

@@ -18,7 +18,7 @@ export function TopBar() {
   return (
     <header className="shell-topbar z-30 flex h-12 shrink-0 items-center gap-2 px-3 md:gap-3 md:px-4">
       <Link
-        to="/today"
+        to="/work"
         className="flex shrink-0 items-center gap-1.5 md:hidden"
         aria-label="Spydr home"
       >

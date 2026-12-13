@@ -25,7 +25,6 @@ import { TaskCompletedAt } from "@/domain/spydr/features/tasks/components/TaskCo
 import { TaskTitleInput } from "@/domain/spydr/features/tasks/components/TaskTitleInput";
 import { EmojiPicker } from "@/domain/spydr/features/shared/components/EmojiPicker";
 import { InlineDeleteButton } from "@/domain/spydr/features/shared/components/InlineDeleteButton";
-import { AddToTodoButton } from "@/domain/spydr/features/todos/components/AddToTodoButton";
 import { cn } from "@/lib/utils";
 import { useIsPhone } from "@/hooks/useIsPhone";
 import {
@@ -113,9 +112,6 @@ interface ProjectListProps {
   onExpandedIdsChange?(next: Set<string>): void;
   showCompletedTasks?: boolean;
   onShowCompletedTasksChange?(show: boolean): void;
-  todoTaskIds?: Set<string>;
-  togglingTodoTaskId?: string | null;
-  onToggleTodo?(taskId: string, onTodo: boolean): void;
   /** Rendered inside the list scrollport, after the rows. */
   footer?: ReactNode;
   scrollRef?: { current: HTMLDivElement | null };
@@ -445,9 +441,9 @@ function ProjectPersonaCell({
 }
 
 const nestedTaskGrid =
-  "grid grid-cols-[minmax(0,9rem)_1.75rem_minmax(0,1fr)_minmax(0,5.5rem)_minmax(0,8rem)_minmax(0,5.5rem)_1.75rem_1.75rem] items-center gap-2 [&>*]:min-w-0";
+  "grid grid-cols-[minmax(0,9rem)_1.75rem_minmax(0,1fr)_minmax(0,5.5rem)_minmax(0,8rem)_minmax(0,5.5rem)_1.75rem] items-center gap-2 [&>*]:min-w-0";
 const nestedTaskGridCompact =
-  "grid grid-cols-[1.75rem_1.75rem_minmax(0,1fr)_minmax(0,4.5rem)_minmax(0,7rem)_minmax(0,4.5rem)_1.75rem_1.75rem] items-center gap-1 [&>*]:min-w-0";
+  "grid grid-cols-[1.75rem_1.75rem_minmax(0,1fr)_minmax(0,4.5rem)_minmax(0,7rem)_minmax(0,4.5rem)_1.75rem] items-center gap-1 [&>*]:min-w-0";
 
 function NestedTaskSortHeader({
   sort,
@@ -484,7 +480,6 @@ function NestedTaskSortHeader({
           onSort={onSort}
         />
         <span aria-hidden />
-        <span aria-hidden />
       </div>
     );
   }
@@ -519,7 +514,6 @@ function NestedTaskSortHeader({
         onSort={onSort}
       />
       <span aria-hidden />
-      <span aria-hidden />
     </div>
   );
 }
@@ -538,9 +532,6 @@ function NestedTaskRow({
   onTitleChange,
   onEmojiChange,
   onDelete,
-  onTodo = false,
-  togglingTodo = false,
-  onToggleTodo,
 }: {
   task: TaskNode;
   project: ProjectNode;
@@ -555,9 +546,6 @@ function NestedTaskRow({
   onTitleChange?(taskId: string, title: string): void;
   onEmojiChange?(taskId: string, emoji: string | null): void;
   onDelete?(taskId: string): void;
-  onTodo?: boolean;
-  togglingTodo?: boolean;
-  onToggleTodo?(taskId: string, onTodo: boolean): void;
 }) {
   const assigneeId = resolveTaskAssigneeId(task);
   const deleteControl = onDelete ? (
@@ -566,13 +554,6 @@ function NestedTaskRow({
       isDeleting={isDeleting}
       disabled={deleteDisabled}
       onDelete={() => onDelete(task.id)}
-    />
-  ) : null;
-  const todoControl = onToggleTodo ? (
-    <AddToTodoButton
-      onTodo={onTodo}
-      busy={togglingTodo}
-      onToggle={() => onToggleTodo(task.id, onTodo)}
     />
   ) : null;
   const assigneeControl = onAssigneeChange ? (
@@ -601,6 +582,7 @@ function NestedTaskRow({
       <EmojiPicker
         value={task.details?.emoji}
         disabled={busy || !onEmojiChange}
+        kind="task"
         ariaLabel={`Emoji for ${task.title}`}
         onChange={(emoji) => onEmojiChange?.(task.id, emoji)}
       />
@@ -659,7 +641,6 @@ function NestedTaskRow({
           project={project}
           onChange={(dueDate) => onDueDateChange?.(task.id, dueDate)}
         />
-        {todoControl ?? <span aria-hidden />}
         {deleteControl ?? <span aria-hidden />}
       </div>
     );
@@ -688,7 +669,6 @@ function NestedTaskRow({
         project={project}
         onChange={(dueDate) => onDueDateChange?.(task.id, dueDate)}
       />
-      {todoControl ?? <span aria-hidden />}
       {deleteControl ?? <span aria-hidden />}
     </div>
   );
@@ -800,9 +780,6 @@ export function ProjectList({
   onExpandedIdsChange,
   showCompletedTasks: controlledShowCompletedTasks,
   onShowCompletedTasksChange,
-  todoTaskIds,
-  togglingTodoTaskId = null,
-  onToggleTodo,
   footer,
   scrollRef,
 }: ProjectListProps) {
@@ -1282,9 +1259,6 @@ export function ProjectList({
                               onTitleChange={onTaskTitleChange}
                               onEmojiChange={onTaskEmojiChange}
                               onDelete={onDeleteTask}
-                              onTodo={todoTaskIds?.has(task.id) ?? false}
-                              togglingTodo={togglingTodoTaskId === task.id}
-                              onToggleTodo={onToggleTodo}
                             />
                           ))}
                         </>
@@ -1575,9 +1549,6 @@ export function ProjectList({
                             onTitleChange={onTaskTitleChange}
                             onEmojiChange={onTaskEmojiChange}
                             onDelete={onDeleteTask}
-                            onTodo={todoTaskIds?.has(task.id) ?? false}
-                            togglingTodo={togglingTodoTaskId === task.id}
-                            onToggleTodo={onToggleTodo}
                           />
                         ))}
                       </>

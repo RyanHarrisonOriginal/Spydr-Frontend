@@ -52,7 +52,6 @@ export const TASK_LIST_PADDING_X = 32;
 export const TASK_CHECKBOX_WIDTH = 28;
 export const TASK_RANK_WIDTH = 36;
 export const TASK_REORDER_WIDTH = 52;
-export const TASK_TODAY_WIDTH = 40;
 export const TASK_ACTIONS_WIDTH = 72;
 
 export function buildTaskTracks(
@@ -85,7 +84,6 @@ export function buildTaskTracks(
     ...(optional.has("updated")
       ? [{ id: "updated", preferred: widths.updated, min: minOf("updated") }]
       : []),
-    { id: "today", preferred: TASK_TODAY_WIDTH, min: TASK_TODAY_WIDTH },
     { id: "actions", preferred: TASK_ACTIONS_WIDTH, min: TASK_ACTIONS_WIDTH },
   ];
 }

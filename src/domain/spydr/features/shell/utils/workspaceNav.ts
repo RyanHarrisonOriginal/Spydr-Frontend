@@ -9,7 +9,6 @@ import {
   LayoutDashboard,
   Lightbulb,
   Settings,
-  Sun,
 } from "lucide-react";
 
 export interface WorkspaceNavItem {
@@ -20,7 +19,6 @@ export interface WorkspaceNavItem {
 }
 
 export const outlookNavItems: WorkspaceNavItem[] = [
-  { to: "/today", icon: Sun, label: "Today" },
   { icon: Inbox, label: "Inbox", disabled: true },
 ];
 
@@ -54,13 +52,6 @@ export interface MobileTab {
 }
 
 export const mobilePrimaryTabs: MobileTab[] = [
-  {
-    id: "today",
-    to: "/today",
-    label: "Today",
-    icon: Sun,
-    isActive: (pathname) => pathname.startsWith("/today"),
-  },
   {
     id: "work",
     to: "/work",

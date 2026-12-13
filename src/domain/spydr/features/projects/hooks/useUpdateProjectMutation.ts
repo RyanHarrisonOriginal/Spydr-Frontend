@@ -39,7 +39,9 @@ export function useUpdateProjectMutation(projectId?: string) {
                 area: project.area,
                 updatedAt: project.updatedAt,
                 archivedAt: project.archivedAt,
-                details: project.details ?? item.details,
+                details: project.details
+                  ? { ...(item.details ?? {}), ...project.details }
+                  : item.details,
                 personas: detail.personas ?? item.personas,
               }
             : item

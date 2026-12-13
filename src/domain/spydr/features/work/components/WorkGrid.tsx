@@ -27,15 +27,22 @@ import "@svar-ui/react-grid/all.css";
 import { EmojiPicker } from "@/domain/spydr/features/shared/components/EmojiPicker";
 import { InlineDeleteButton } from "@/domain/spydr/features/shared/components/InlineDeleteButton";
 import { TruncatedText } from "@/domain/spydr/features/shared/components/TruncatedText";
+import {
+  PersonAvatar,
+  personSelectLabel,
+} from "@/domain/spydr/features/people/components/PersonIdentity";
 import { ProjectAreaSelect } from "@/domain/spydr/features/projects/components/ProjectAreaSelect";
+import { ProjectListFieldSelect } from "@/domain/spydr/features/projects/components/ProjectListFieldSelect";
 import { ProjectPrioritySelect } from "@/domain/spydr/features/projects/components/ProjectPrioritySelect";
 import { ProjectStatusSelect } from "@/domain/spydr/features/projects/components/ProjectStatusSelect";
-import { AddToTodoButton } from "@/domain/spydr/features/todos/components/AddToTodoButton";
 import { TaskStatusSelect } from "@/domain/spydr/features/tasks/components/TaskStatusSelect";
 import { useEnsureTaskDueWithinProject } from "@/domain/spydr/features/tasks/hooks/useEnsureTaskDueWithinProject";
 import { isClosedCollectionStatus } from "@/domain/spydr/utils/collectionVisibility";
 import { parseCalendarDate } from "@/domain/spydr/utils/dateOnly";
-import { formatPerson } from "@/domain/spydr/utils/projectPersonas";
+import {
+  formatPerson,
+  personGivenName,
+} from "@/domain/spydr/utils/projectPersonas";
 import { useCurrentUserPerson } from "@/domain/spydr/features/people/context/CurrentUserPersonContext";
 import type { TaskStatusChange } from "@/domain/spydr/utils/taskStatus";
 import type {
@@ -71,8 +78,6 @@ export interface WorkGridProps {
   showCompleted: boolean;
   reorderEnabled: boolean;
   resetSignal?: string;
-  todoTaskIds: Set<string>;
-  togglingTodoTaskId: string | null;
   busyId: string | null;
   deletingIds: Set<string>;
   onExpandedIdsChange(next: Set<string>): void;
@@ -87,7 +92,6 @@ export interface WorkGridProps {
   onDate(id: string, kind: WorkGridKind, date: string | null): void;
   onProject(id: string, projectId: string): void;
   onDelete(id: string, kind: WorkGridKind): void;
-  onToggleTodo(taskId: string, onTodo: boolean): void;
   onAddTask(projectId: string): void;
   onMoveProject(id: string, direction: RankMoveDirection): void;
   onReorder(orderedIds: string[]): void;
@@ -196,12 +200,99 @@ function BlockerContext({ row }: { row: WorkGridRow }) {
   return null;
 }
 
+function TitleOwnerButton({ row }: { row: WorkGridRow }) {
+  const handlers = useHandlers();
+  const { currentUserPersonId } = useCurrentUserPerson();
+  const busy = handlers.busyId === row.id;
+  const personId =
+    row.assigneeId && row.assigneeId !== WORK_GRID_UNSET
+      ? row.assigneeId
+      : null;
+  const person =
+    personId == null
+      ? null
+      : handlers.people.find((item) => item.id === personId) ?? null;
+  const formatted = formatPerson(person, currentUserPersonId);
+  const shortName = person
+    ? formatted.label === "You"
+      ? "You"
+      : personGivenName(person) || formatted.label
+    : null;
+  const options = [
+    { value: "", label: "Unassigned" },
+    ...[...handlers.people]
+      .sort((left, right) =>
+        personSelectLabel(left, currentUserPersonId).localeCompare(
+          personSelectLabel(right, currentUserPersonId)
+        )
+      )
+      .map((item) => ({
+        value: item.id,
+        label: personSelectLabel(item, currentUserPersonId),
+      })),
+  ];
+
+  return (
+    <div
+      className={cn(
+        "work-grid-owner-wrap",
+        !person && "work-grid-owner-empty"
+      )}
+      onMouseDown={stopGridPointer}
+    >
+      <ProjectListFieldSelect
+        value={personId ?? ""}
+        options={options}
+        emptyValue=""
+        searchable
+        fitContent
+        hideChevron
+        disabled={busy}
+        menuLabel="Owner"
+        searchPlaceholder="Search people…"
+        ariaLabel={person ? `Owner ${formatted.label}` : "Set owner"}
+        title={person ? formatted.label : "Set owner"}
+        triggerClassName="work-grid-owner-trigger"
+        labelClassName="work-grid-owner-name"
+        triggerLabel={
+          shortName ? (
+            <span className="work-grid-owner-name">{shortName}</span>
+          ) : (
+            <span className="sr-only">Unassigned</span>
+          )
+        }
+        leading={
+          person ? (
+            <PersonAvatar
+              person={person}
+              size="sm"
+              className="work-grid-owner-avatar h-5 w-5 text-[9px]"
+            />
+          ) : (
+            <span className="work-grid-owner-ring" aria-hidden />
+          )
+        }
+        renderOptionLeading={(option) => {
+          if (!option.value) return <PersonAvatar person={null} size="sm" />;
+          const match =
+            handlers.people.find((item) => item.id === option.value) ?? null;
+          return <PersonAvatar person={match} size="sm" />;
+        }}
+        onChange={(next) => {
+          const assignedId = next || null;
+          if (assignedId === personId) return;
+          handlers.onAssignee(row.id, row.kind, assignedId);
+        }}
+      />
+    </div>
+  );
+}
+
 function TitleCell({ row }: ICellProps) {
   const handlers = useHandlers();
   const workRow = asWorkRow(row);
   const tree = treeMeta(row);
   const busy = handlers.busyId === workRow.id;
-  const onTodo = handlers.todoTaskIds.has(workRow.id);
   const deleting = handlers.deletingIds.has(workRow.id);
   const href =
     workRow.kind === "project" ? `/projects/${workRow.id}` : `/tasks/${workRow.id}`;
@@ -243,7 +334,7 @@ function TitleCell({ row }: ICellProps) {
         <EmojiPicker
           value={workRow.emoji}
           disabled={busy}
-          placeholder="none"
+          kind={workRow.kind === "task" ? "task" : "project"}
           ariaLabel={workRow.kind === "project" ? "Project emoji" : "Task emoji"}
           onChange={(emoji) => handlers.onEmoji(workRow.id, workRow.kind, emoji)}
         />
@@ -256,6 +347,8 @@ function TitleCell({ row }: ICellProps) {
       >
         <TruncatedText text={workRow.title} />
       </Link>
+
+      <TitleOwnerButton row={workRow} />
 
       <BlockerContext row={workRow} />
 
@@ -289,14 +382,6 @@ function TitleCell({ row }: ICellProps) {
           >
             <Plus className="h-3.5 w-3.5" />
           </button>
-        ) : null}
-        {workRow.kind === "task" ? (
-          <AddToTodoButton
-            className="work-grid-icon h-7 w-7"
-            onTodo={onTodo}
-            busy={handlers.togglingTodoTaskId === workRow.id}
-            onToggle={() => handlers.onToggleTodo(workRow.id, onTodo)}
-          />
         ) : null}
         <InlineDeleteButton
           className="work-grid-icon ml-0"
@@ -387,40 +472,6 @@ function AreaCell({ row }: ICellProps) {
   );
 }
 
-function AssigneeCell({ row, column }: ICellProps) {
-  const handlers = useHandlers();
-  const { currentUserPersonId } = useCurrentUserPerson();
-  const workRow = asWorkRow(row);
-  const personId = workRow.assigneeId;
-  const person =
-    personId && personId !== WORK_GRID_UNSET
-      ? handlers.people.find((item) => item.id === personId) ?? null
-      : null;
-  const formatted = formatPerson(person, currentUserPersonId);
-
-  return (
-    <button
-      type="button"
-      className="work-grid-fill work-grid-editable justify-center"
-      title={person ? formatted.label : undefined}
-      aria-label={person ? `Owner ${formatted.label}` : "Set owner"}
-      onMouseDown={stopGridPointer}
-      onClick={() => {
-        void handlers.api?.exec("open-editor", {
-          id: workRow.id,
-          column: column?.id ?? "assigneeId",
-        });
-      }}
-    >
-      {formatted.initials ? (
-        <span className="work-grid-avatar" aria-hidden>
-          {formatted.initials}
-        </span>
-      ) : null}
-    </button>
-  );
-}
-
 function PriorityCell({ row }: ICellProps) {
   const handlers = useHandlers();
   const workRow = asWorkRow(row);
@@ -505,6 +556,54 @@ function ProjectCell({ row, column }: ICellProps) {
 }
 
 const gridSizes = { rowHeight: 46, headerHeight: 38 };
+const TITLE_COLUMN_ID = "title";
+
+/** SVAR drops flexgrow from a resized column; keep one flex column so the table fills. */
+function bindFullWidthColumnResize(api: IApi) {
+  api.intercept("resize-column", (ev) => {
+    if (ev.inProgress === false || ev.flexgrowFallback != null) return;
+    const columns = api.getState().columns;
+    const resizedIndex = columns.findIndex(
+      (column) => String(column.id) === String(ev.id)
+    );
+    const resized = columns[resizedIndex];
+    if (!resized?.flexgrow) return;
+
+    // Park flex on the next visible column so the drag keeps a full-width row.
+    const parkOn =
+      columns
+        .slice(resizedIndex + 1)
+        .find((column) => !column.hidden) ??
+      columns
+        .slice(0, resizedIndex)
+        .reverse()
+        .find((column) => !column.hidden);
+    if (parkOn?.id != null) ev.flexgrowFallback = parkOn.id;
+  });
+
+  api.on("resize-column", (ev) => {
+    if (ev.inProgress === false) return;
+    if (String(ev.id) === TITLE_COLUMN_ID) return;
+
+    const columns = api.getState().columns;
+    const title = columns.find(
+      (column) => String(column.id) === TITLE_COLUMN_ID
+    );
+    if (!title || title.flexgrow) return;
+
+    api.getStores().data.setState({
+      columns: columns.map((column) => {
+        if (String(column.id) === TITLE_COLUMN_ID) {
+          return { ...column, flexgrow: 1 };
+        }
+        if (!column.flexgrow) return column;
+        const next = { ...column };
+        delete next.flexgrow;
+        return next;
+      }),
+    });
+  });
+}
 
 export function WorkGrid(props: WorkGridProps) {
   const {
@@ -576,7 +675,8 @@ export function WorkGrid(props: WorkGridProps) {
       {
         id: "title",
         header: hierarchy ? "Work" : "Task",
-        width: hierarchy ? 420 : 360,
+        // Floor for title + owner chip; flexgrow still fills leftover pane space.
+        width: hierarchy ? 300 : 280,
         flexgrow: 1,
         resize: true,
         sort: true,
@@ -633,14 +733,11 @@ export function WorkGrid(props: WorkGridProps) {
     cols.push(
       {
         id: "assigneeId",
-        header: { text: "Owner", css: "work-grid-align-center" },
+        header: "Owner",
         width: 60,
-        resize: true,
+        hidden: true,
         sort: true,
-        css: "work-grid-align-center",
         options: personOptions,
-        editor: "richselect",
-        cell: AssigneeCell,
       },
       {
         id: "priority",
@@ -684,7 +781,7 @@ export function WorkGrid(props: WorkGridProps) {
     cols.push({
       id: "updatedAt",
       header: { text: "Updated", css: "work-grid-align-end" },
-      width: 64,
+      width: 88,
       resize: true,
       sort: true,
       css: "work-grid-align-end",
@@ -795,6 +892,7 @@ export function WorkGrid(props: WorkGridProps) {
               split={{ left: 1 }}
               init={(next) => {
                 apiRef.current = next;
+                bindFullWidthColumnResize(next);
                 setApi(next);
               }}
               rowStyle={(row) => {

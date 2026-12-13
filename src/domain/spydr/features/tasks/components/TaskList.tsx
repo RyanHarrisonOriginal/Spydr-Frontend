@@ -40,7 +40,6 @@ import { InlineDeleteButton } from "@/domain/spydr/features/shared/components/In
 import { SelectionCheckbox } from "@/domain/spydr/features/shared/components/SelectionCheckbox";
 import { BulkDeleteBar } from "@/domain/spydr/features/shared/components/BulkDeleteBar";
 import { useItemSelection } from "@/domain/spydr/features/shared/hooks/useItemSelection";
-import { AddToTodoButton } from "@/domain/spydr/features/todos/components/AddToTodoButton";
 import { useWorkGridLayout } from "@/domain/spydr/features/shared/hooks/useWorkGridLayout";
 import { useResizableColumns } from "@/domain/spydr/features/shared/hooks/useResizableColumns";
 import {
@@ -122,9 +121,6 @@ interface TaskListProps {
   onDelete?(taskId: string): void;
   onDeleteSelected?(taskIds: string[]): void;
   deletingTaskIds?: string[];
-  todoTaskIds?: Set<string>;
-  togglingTodoTaskId?: string | null;
-  onToggleTodo?(taskId: string, onTodo: boolean): void;
   footer?: ReactNode;
   scrollRef?: { current: HTMLDivElement | null };
 }
@@ -155,9 +151,6 @@ function TaskRow({
   onToggleSelected,
   compact = false,
   areas = [],
-  onTodo = false,
-  togglingTodo = false,
-  onToggleTodo,
   visibleOptional,
   gridTemplateColumns,
   minWidth,
@@ -184,9 +177,6 @@ function TaskRow({
   onToggleSelected?(id: string): void;
   compact?: boolean;
   areas?: ProjectAreaNode[];
-  onTodo?: boolean;
-  togglingTodo?: boolean;
-  onToggleTodo?(taskId: string, onTodo: boolean): void;
   visibleOptional: ReadonlySet<TaskOptionalColumn>;
   gridTemplateColumns: string;
   minWidth?: number;
@@ -248,6 +238,7 @@ function TaskRow({
           <EmojiPicker
             value={task.details?.emoji}
             disabled={isUpdating || !onEmojiChange}
+            kind="task"
             ariaLabel={`Emoji for ${task.title}`}
             onChange={(emoji) => onEmojiChange?.(task.id, emoji)}
           />
@@ -272,13 +263,6 @@ function TaskRow({
             project={project}
             onChange={(dueDate) => onDueDateChange(task.id, dueDate)}
           />
-          {onToggleTodo ? (
-            <AddToTodoButton
-              onTodo={onTodo}
-              busy={togglingTodo}
-              onToggle={() => onToggleTodo(task.id, onTodo)}
-            />
-          ) : null}
           {onDelete ? (
             <InlineDeleteButton
               label={task.title}
@@ -336,6 +320,7 @@ function TaskRow({
           <EmojiPicker
             value={task.details?.emoji}
             disabled={isUpdating || !onEmojiChange}
+            kind="task"
             ariaLabel={`Emoji for ${task.title}`}
             onChange={(emoji) => onEmojiChange?.(task.id, emoji)}
           />
@@ -422,15 +407,6 @@ function TaskRow({
           {timestamp.value}
         </span>
       ) : null}
-      {onToggleTodo ? (
-        <AddToTodoButton
-          onTodo={onTodo}
-          busy={togglingTodo}
-          onToggle={() => onToggleTodo(task.id, onTodo)}
-        />
-      ) : (
-        <span aria-hidden />
-      )}
       {onDelete ? (
         <InlineDeleteButton
           label={task.title}
@@ -467,9 +443,6 @@ export function TaskList({
   onDelete,
   onDeleteSelected,
   deletingTaskIds = [],
-  todoTaskIds,
-  togglingTodoTaskId = null,
-  onToggleTodo,
   footer,
   scrollRef,
 }: TaskListProps) {
@@ -728,7 +701,6 @@ export function TaskList({
             />
           </TaskResizableHeader>
         ) : null}
-        <span className="text-center">Today</span>
         <span />
       </div>
       )}
@@ -761,9 +733,6 @@ export function TaskList({
             onToggleSelected={!useCards && canSelect ? selection.toggle : undefined}
             compact={useCards}
             areas={areas}
-            onTodo={todoTaskIds?.has(task.id) ?? false}
-            togglingTodo={togglingTodoTaskId === task.id}
-            onToggleTodo={onToggleTodo}
             visibleOptional={visibleOptional}
             gridTemplateColumns={layout.template}
             minWidth={layout.scrollMinWidth}

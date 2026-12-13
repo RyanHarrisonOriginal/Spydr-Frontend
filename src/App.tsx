@@ -13,7 +13,6 @@ import { CurrentUserPersonProvider } from "@/domain/spydr/features/people/contex
 import DashboardScreen from "@/screens/DashboardScreen";
 import WorkspaceShellScreen from "@/screens/WorkspaceShellScreen";
 import WorkScreen from "@/screens/WorkScreen";
-import TodayScreen from "@/screens/TodayScreen";
 import ProjectDetailScreen from "@/screens/ProjectDetailScreen";
 import ProjectTemplateCreateScreen from "@/screens/ProjectTemplateCreateScreen";
 import ProjectTemplateEditScreen from "@/screens/ProjectTemplateEditScreen";
@@ -75,7 +74,7 @@ function WorkspaceHomeRedirect() {
     window.location.replace(target.href);
     return <WebLoaderScreen label="Continuing sign in" />;
   }
-  return <Navigate to="/today" replace />;
+  return <Navigate to="/work" replace />;
 }
 
 function AuthenticatedLayout() {
@@ -118,7 +117,7 @@ export default function App() {
               <Route element={<WorkspaceShellScreen />}>
                 <Route path="/home" element={<WorkspaceHomeRedirect />} />
                 <Route path="/dashboard" element={<DashboardScreen />} />
-                <Route path="/today" element={<TodayScreen />} />
+                <Route path="/today" element={<Navigate to="/work" replace />} />
                 <Route path="/work" element={<WorkScreen />} />
                 <Route path="/projects" element={<Navigate to="/work" replace />} />
                 <Route path="/projects/:projectId" element={<ProjectDetailScreen />} />

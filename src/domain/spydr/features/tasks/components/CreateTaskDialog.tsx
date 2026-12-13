@@ -137,6 +137,7 @@ export function CreateTaskDialog({
                 <EmojiPicker
                   value={values.emoji}
                   size="md"
+                  kind="task"
                   ariaLabel="Task emoji"
                   onChange={(emoji) => onFieldChange("emoji", emoji)}
                 />

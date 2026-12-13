@@ -21,12 +21,6 @@ import { useCreateTaskForm } from "@/domain/spydr/features/tasks/hooks/useCreate
 import { useTasksPage } from "@/domain/spydr/features/tasks/hooks/useTasksPage";
 import { CreatePersonDialog } from "@/domain/spydr/features/people/components/CreatePersonDialog";
 import { usePeoplePage } from "@/domain/spydr/features/people/hooks/usePeoplePage";
-import { useTodoItemsQuery } from "@/domain/spydr/features/shared/hooks/queries";
-import {
-  useAddTodoItemMutation,
-  useRemoveTodoItemMutation,
-} from "@/domain/spydr/features/todos/hooks/useTodoItemMutations";
-import { WorkTodoPanel } from "@/domain/spydr/features/todos/components/WorkTodoPanel";
 import { WorkPersonPicker } from "../components/WorkPersonPicker";
 import { WorkViewToggle } from "../components/WorkViewToggle";
 import { WorkCreateMenu } from "../components/WorkCreateMenu";
@@ -54,10 +48,6 @@ export function WorkPage() {
   const tasksPage = useTasksPage({ personId });
   const peoplePage = usePeoplePage();
   const navigate = useNavigate();
-  const todosQuery = useTodoItemsQuery();
-  const addTodo = useAddTodoItemMutation();
-  const removeTodo = useRemoveTodoItemMutation();
-  const [togglingTodoTaskId, setTogglingTodoTaskId] = useState<string | null>(null);
   const selectedPerson =
     peoplePage.people.find((person) => person.id === personId) ?? null;
   const createProject = useCreateProjectForm({
@@ -69,19 +59,6 @@ export function WorkPage() {
   const [showCompleted, setShowCompleted] = useState(false);
 
   usePageBreadcrumb("Work");
-
-  const todoTaskIds = useMemo(
-    () => new Set((todosQuery.data ?? []).map((item) => item.taskId)),
-    [todosQuery.data]
-  );
-
-  const toggleTodo = (taskId: string, onTodo: boolean) => {
-    setTogglingTodoTaskId(taskId);
-    const mutation = onTodo
-      ? removeTodo.mutateAsync({ taskId })
-      : addTodo.mutateAsync({ taskId, source: "user" });
-    void mutation.finally(() => setTogglingTodoTaskId(null));
-  };
 
   useEffect(() => {
     if (expandSeeded || isPersonScopePending || projectsPage.isLoading) return;
@@ -414,13 +391,6 @@ export function WorkPage() {
         />
         {createDialogs}
 
-        <WorkTodoPanel
-          items={todosQuery.data ?? []}
-          isLoading={todosQuery.isLoading}
-          togglingTaskId={togglingTodoTaskId}
-          onToggleTask={toggleTodo}
-        />
-
         {peoplePage.deleteError ? (
           <p className="border-b border-destructive/30 bg-destructive/5 px-page-x py-2 text-sm text-destructive">
             {peoplePage.deleteError}
@@ -562,8 +532,6 @@ export function WorkPage() {
                     : tasksPage.reorder.canReorder
                 }
                 resetSignal={resetSignal}
-                todoTaskIds={todoTaskIds}
-                togglingTodoTaskId={togglingTodoTaskId}
                 busyId={
                   projectsPage.updatingProjectId ??
                   projectsPage.updatingTaskId ??
@@ -594,7 +562,6 @@ export function WorkPage() {
                 onDate={editDate}
                 onProject={tasksPage.updateProject}
                 onDelete={editDelete}
-                onToggleTodo={toggleTodo}
                 onAddTask={(projectId) => {
                   createTask.updateField("projectId", projectId);
                   createTask.setIsOpen(true);

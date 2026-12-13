@@ -388,6 +388,7 @@ export function TaskDetailView({
                     <EmojiPicker
                       value={task.details?.emoji}
                       size="sm"
+                      kind="task"
                       ariaLabel={`Emoji for ${displayName}`}
                       onChange={onEmojiChange}
                     />

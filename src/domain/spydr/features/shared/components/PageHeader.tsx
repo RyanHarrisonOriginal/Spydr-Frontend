@@ -36,7 +36,7 @@ export function PageHeader({
   return (
     <div
       className={cn(
-        "relative overflow-hidden border-b border-border spydr-rule",
+        "relative overflow-hidden border-b border-border",
         className
       )}
     >
