@@ -7,6 +7,7 @@ export interface NavigationBreadcrumb {
 export const WORKSPACE_ROOT_PATHS = new Set([
   "/dashboard",
   "/work",
+  "/calendar",
   "/projects",
   "/tasks",
   "/ideas",
@@ -18,6 +19,7 @@ export const WORKSPACE_ROOT_PATHS = new Set([
 
 const ROOT_LABELS: Record<string, string> = {
   "/dashboard": "Dashboard",
+  "/calendar": "Calendar",
   "/work": "Work",
   "/projects": "Work",
   "/tasks": "Work",

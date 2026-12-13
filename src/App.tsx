@@ -11,6 +11,7 @@ import { ApiAuthSync } from "@/components/ApiAuthSync";
 import { OrganizationProvider } from "@/domain/spydr/features/organizations/context/OrganizationContext";
 import { CurrentUserPersonProvider } from "@/domain/spydr/features/people/context/CurrentUserPersonContext";
 import DashboardScreen from "@/screens/DashboardScreen";
+import PersonalOutlookScreen from "@/screens/PersonalOutlookScreen";
 import WorkspaceShellScreen from "@/screens/WorkspaceShellScreen";
 import WorkScreen from "@/screens/WorkScreen";
 import ProjectDetailScreen from "@/screens/ProjectDetailScreen";
@@ -117,6 +118,8 @@ export default function App() {
               <Route element={<WorkspaceShellScreen />}>
                 <Route path="/home" element={<WorkspaceHomeRedirect />} />
                 <Route path="/dashboard" element={<DashboardScreen />} />
+                <Route path="/calendar" element={<PersonalOutlookScreen />} />
+                <Route path="/outlook/personal" element={<Navigate to="/calendar" replace />} />
                 <Route path="/today" element={<Navigate to="/work" replace />} />
                 <Route path="/work" element={<WorkScreen />} />
                 <Route path="/projects" element={<Navigate to="/work" replace />} />

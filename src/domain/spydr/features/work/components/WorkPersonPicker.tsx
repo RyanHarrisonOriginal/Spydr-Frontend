@@ -22,7 +22,12 @@ interface WorkPersonPickerProps {
   selectedPersonId: string | null;
   pending?: boolean;
   onSelect(personId: string | null): void;
-  onAddPerson(): void;
+  onAddPerson?(): void;
+  /** Label when no person is selected. */
+  everyoneLabel?: string;
+  dialogTitle?: string;
+  /** Prefix for the button's accessible name, e.g. "Owner". */
+  ariaLabel?: string;
 }
 
 function matchesQuery(person: PersonNode, query: string) {
@@ -45,6 +50,9 @@ export function WorkPersonPicker({
   pending = false,
   onSelect,
   onAddPerson,
+  everyoneLabel = "Everyone",
+  dialogTitle = "Whose work",
+  ariaLabel,
 }: WorkPersonPickerProps) {
   const { currentUserPersonId, isMe } = useCurrentUserPerson();
   const [open, setOpen] = useState(false);
@@ -72,7 +80,7 @@ export function WorkPersonPicker({
     ? "Your work"
     : selectedPerson
       ? formatPerson(selectedPerson, currentUserPersonId).label
-      : "Everyone";
+      : everyoneLabel;
 
   const choose = (personId: string | null) => {
     onSelect(personId);
@@ -87,6 +95,7 @@ export function WorkPersonPicker({
         disabled={pending}
         aria-haspopup="dialog"
         aria-expanded={open}
+        aria-label={ariaLabel ? `${ariaLabel}, ${label}` : undefined}
         onClick={() => setOpen(true)}
         className="inline-flex h-[30px] max-w-[12rem] min-w-0 items-center gap-1.5 rounded-lg border border-[#1A1D23] bg-[var(--control)] px-2.5 text-[13px] text-[var(--fg)] transition-colors hover:bg-[var(--surface-hover)] disabled:opacity-60"
       >
@@ -108,7 +117,7 @@ export function WorkPersonPicker({
       >
         <DialogContent className="gap-3 p-4 sm:max-w-md">
           <DialogHeader>
-            <DialogTitle className="text-base">Whose work</DialogTitle>
+            <DialogTitle className="text-base">{dialogTitle}</DialogTitle>
           </DialogHeader>
           <div className="relative">
             <Search className="pointer-events-none absolute left-3 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-muted-foreground" />
@@ -131,7 +140,7 @@ export function WorkPersonPicker({
                 )}
               >
                 <Users className="h-4 w-4 text-muted-foreground" />
-                <span className="flex-1">Everyone</span>
+                <span className="flex-1">{everyoneLabel}</span>
               </button>
             ) : null}
             {orderedPeople.length === 0 ? (
@@ -166,20 +175,22 @@ export function WorkPersonPicker({
               })
             )}
           </div>
-          <div className="flex justify-end border-t border-border/60 pt-2">
-            <Button
-              type="button"
-              variant="ghost"
-              size="sm"
-              className="h-7 text-[12px]"
-              onClick={() => {
-                setOpen(false);
-                onAddPerson();
-              }}
-            >
-              Add person
-            </Button>
-          </div>
+          {onAddPerson ? (
+            <div className="flex justify-end border-t border-border/60 pt-2">
+              <Button
+                type="button"
+                variant="ghost"
+                size="sm"
+                className="h-7 text-[12px]"
+                onClick={() => {
+                  setOpen(false);
+                  onAddPerson();
+                }}
+              >
+                Add person
+              </Button>
+            </div>
+          ) : null}
         </DialogContent>
       </Dialog>
     </>

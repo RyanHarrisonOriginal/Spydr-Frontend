@@ -1,0 +1,462 @@
+/*
+ * Calendar. Same plate, hairline, and tick language as Dashboard.
+ */
+.outlook-page {
+  --canvas: #08090b;
+  --muted: #8a9099;
+  --signal: #6aa4ff;
+  background: var(--canvas);
+  color: var(--fg);
+  font-family: var(--font-sans);
+}
+
+.outlook-page-header {
+  flex-shrink: 0;
+  padding: 32px 16px 20px !important;
+  border: none !important;
+  border-bottom: none !important;
+  background: transparent;
+}
+
+.outlook-page-header > div {
+  align-items: center !important;
+  padding: 0 !important;
+}
+
+.outlook-page-header h1 + div {
+  flex: none;
+  overflow: visible;
+  white-space: nowrap;
+}
+
+.outlook-page-kicker {
+  font-family: var(--font-mono);
+  font-size: 13px;
+  line-height: 20px;
+  color: var(--muted);
+}
+
+.outlook-owner {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.outlook-owner-kicker {
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--muted);
+}
+
+.outlook-page-header h1 {
+  font-size: 24px;
+  font-weight: 600;
+  letter-spacing: -0.03em;
+  color: var(--fg);
+}
+
+.outlook-page-body {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  padding: 0 16px 24px;
+}
+
+@media (min-width: 1080px) {
+  .outlook-page-body {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 320px;
+    align-items: start;
+  }
+}
+
+.outlook-calendar-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px 16px;
+  margin-bottom: 12px;
+}
+
+.outlook-month-nav {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  min-width: 0;
+}
+
+.outlook-month-title {
+  margin: 0 4px;
+  font-size: 14px;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+  color: var(--fg);
+}
+
+.outlook-step,
+.outlook-today {
+  display: grid;
+  height: 30px;
+  place-items: center;
+  border-radius: 8px;
+  background: var(--control);
+  border: 1px solid #1a1d23;
+  color: var(--muted);
+  transition: background-color 80ms ease, color 80ms ease;
+}
+
+.outlook-step {
+  width: 30px;
+}
+
+.outlook-step svg {
+  width: 16px;
+  height: 16px;
+}
+
+.outlook-step:hover,
+.outlook-today:hover {
+  background: var(--surface-hover);
+  color: var(--fg);
+}
+
+.outlook-today {
+  margin-left: 4px;
+  padding: 0 10px;
+  font-size: 12px;
+  font-weight: 500;
+}
+
+.outlook-month-tally {
+  margin: 0;
+  font-family: var(--font-mono);
+  font-size: 12px;
+  color: var(--muted-2);
+  font-variant-numeric: tabular-nums;
+}
+
+.outlook-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 14px;
+  margin-bottom: 10px;
+}
+
+.outlook-legend-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 12px;
+  color: var(--muted);
+}
+
+.outlook-plate {
+  overflow: hidden;
+  border: 1px solid var(--line-strong);
+  border-radius: 12px;
+  background: var(--line-strong);
+}
+
+.outlook-weekdays,
+.outlook-grid {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+}
+
+.outlook-weekdays {
+  background: var(--surface);
+}
+
+.outlook-weekday {
+  height: 30px;
+  padding: 0 8px;
+  font-size: 11.5px;
+  font-weight: 500;
+  line-height: 30px;
+  color: var(--muted-2);
+}
+
+.outlook-grid {
+  gap: 1px;
+}
+
+.outlook-day {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-height: 108px;
+  padding: 8px;
+  background: var(--surface);
+  cursor: pointer;
+}
+
+.outlook-day[data-in-month="false"] {
+  background: #0a0c0f;
+}
+
+.outlook-day[data-selected="true"] {
+  background: #13161b;
+}
+
+.outlook-day:hover {
+  background: var(--surface-hover);
+}
+
+.outlook-day-num {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  font-family: var(--font-mono);
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+  line-height: 1;
+  color: var(--muted);
+}
+
+.outlook-day[data-in-month="false"] .outlook-day-num {
+  color: var(--faint);
+}
+
+.outlook-day[data-today="true"] .outlook-day-num {
+  color: var(--signal);
+}
+
+.outlook-day[data-today="true"] .outlook-day-num::after {
+  content: "";
+  display: block;
+  width: 14px;
+  height: 6px;
+  margin-top: 4px;
+  background: repeating-linear-gradient(
+    90deg,
+    var(--signal) 0 2px,
+    transparent 2px 4px
+  );
+}
+
+.outlook-day-marks {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.outlook-chip {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+  height: 18px;
+  border-radius: 4px;
+  color: var(--fg-soft);
+  font-size: 11.5px;
+  line-height: 1;
+}
+
+.outlook-chip:hover {
+  background: #1a1e25;
+  color: var(--fg);
+}
+
+.outlook-chip[data-kind="project"] .outlook-chip-label {
+  font-weight: 600;
+  color: var(--fg);
+}
+
+.outlook-chip-label {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.outlook-chip-tick {
+  display: block;
+  width: 8px;
+  height: 8px;
+  flex-shrink: 0;
+  background: repeating-linear-gradient(
+    90deg,
+    #5c626b 0 2px,
+    transparent 2px 4px
+  );
+}
+
+.outlook-chip[data-kind="project"] .outlook-chip-tick,
+.outlook-legend-item .outlook-chip-tick[data-kind="project"],
+.outlook-agenda-row[data-kind="project"] .outlook-chip-tick {
+  background: repeating-linear-gradient(
+    90deg,
+    var(--signal) 0 2px,
+    transparent 2px 4px
+  );
+}
+
+.outlook-chip[data-kind="due"] .outlook-chip-tick,
+.outlook-legend-item .outlook-chip-tick[data-kind="due"],
+.outlook-agenda-row[data-kind="due"] .outlook-chip-tick {
+  background: repeating-linear-gradient(
+    90deg,
+    var(--active) 0 2px,
+    transparent 2px 4px
+  );
+}
+
+.outlook-chip[data-kind="follow_up"] .outlook-chip-tick,
+.outlook-legend-item .outlook-chip-tick[data-kind="follow_up"],
+.outlook-agenda-row[data-kind="follow_up"] .outlook-chip-tick {
+  background: repeating-linear-gradient(
+    90deg,
+    var(--warn) 0 2px,
+    transparent 2px 4px
+  );
+}
+
+.outlook-chip[data-overdue="true"] .outlook-chip-tick,
+.outlook-agenda-row[data-overdue="true"] .outlook-chip-tick {
+  background: repeating-linear-gradient(
+    90deg,
+    var(--danger) 0 2px,
+    transparent 2px 4px
+  );
+}
+
+.outlook-more {
+  padding-left: 14px;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  color: var(--muted-2);
+  font-variant-numeric: tabular-nums;
+}
+
+.outlook-agenda {
+  overflow: hidden;
+  border: 1px solid var(--line-strong);
+  border-radius: 12px;
+  background: var(--surface);
+}
+
+@media (min-width: 1080px) {
+  .outlook-agenda {
+    position: sticky;
+    top: 16px;
+  }
+}
+
+.outlook-agenda-header {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  padding: 16px 16px 12px;
+}
+
+.outlook-agenda-title {
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--fg);
+}
+
+.outlook-agenda-count {
+  font-family: var(--font-mono);
+  font-size: 12px;
+  color: var(--muted-2);
+  font-variant-numeric: tabular-nums;
+}
+
+.outlook-agenda-empty {
+  padding: 0 16px 16px;
+  font-size: 13px;
+  color: var(--muted);
+}
+
+.outlook-agenda-list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.outlook-agenda-row {
+  display: grid;
+  grid-template-columns: 8px minmax(0, 1fr) auto;
+  align-items: start;
+  gap: 10px;
+  padding: 10px 16px;
+  border-top: 1px solid var(--line);
+  color: inherit;
+  text-decoration: none;
+}
+
+.outlook-agenda-row:hover {
+  background: var(--surface-hover);
+}
+
+.outlook-agenda-row .outlook-chip-tick {
+  margin-top: 4px;
+}
+
+.outlook-agenda-copy {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.outlook-agenda-name {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--fg);
+}
+
+.outlook-agenda-row[data-kind="project"] .outlook-agenda-name {
+  font-weight: 600;
+}
+
+.outlook-agenda-meta {
+  font-size: 12px;
+  line-height: 1.35;
+  color: var(--muted);
+}
+
+.outlook-agenda-when {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  color: var(--muted-2);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.outlook-agenda-row[data-overdue="true"] .outlook-agenda-when {
+  color: var(--danger);
+}
+
+@media (max-width: 720px) {
+  .outlook-day {
+    min-height: 64px;
+    padding: 6px 4px;
+  }
+
+  .outlook-weekday {
+    padding: 0 2px;
+    font-size: 10px;
+  }
+
+  .outlook-day-marks {
+    flex-direction: row;
+    flex-wrap: wrap;
+    gap: 4px;
+  }
+
+  .outlook-chip-label,
+  .outlook-more {
+    display: none;
+  }
+
+  .outlook-chip {
+    width: 18px;
+    height: 18px;
+    justify-content: center;
+  }
+}

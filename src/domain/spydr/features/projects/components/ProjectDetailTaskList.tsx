@@ -9,7 +9,11 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
-import { PersonAvatar } from "@/domain/spydr/features/people/components/PersonIdentity";
+import {
+  PersonAvatar,
+  personSelectLabel,
+} from "@/domain/spydr/features/people/components/PersonIdentity";
+import { ProjectListFieldSelect } from "./ProjectListFieldSelect";
 import { WorkDueDisplay } from "@/domain/spydr/features/work/components/WorkDueDisplay";
 import { TaskDueDateSelect } from "@/domain/spydr/features/tasks/components/TaskDueDateSelect";
 import { TaskStatusContextDialog } from "@/domain/spydr/features/tasks/components/TaskStatusContextDialog";
@@ -77,6 +81,76 @@ function sortTasks(tasks: TaskNode[]): TaskNode[] {
   });
 }
 
+function readTaskAssigneeId(task: TaskNode): string | null {
+  return task.assignee?.id ?? task.details?.assigneePersonNodeId ?? null;
+}
+
+function SelectTaskOwner({
+  task,
+  people,
+  disabled,
+  onAssign,
+}: {
+  task: TaskNode;
+  people: PersonNode[];
+  disabled: boolean;
+  onAssign(assigneePersonNodeId: string | null): void;
+}) {
+  const { currentUserPersonId } = useCurrentUserPerson();
+  const assigneeId = readTaskAssigneeId(task);
+  const person =
+    people.find((item) => item.id === assigneeId) ?? task.assignee ?? null;
+  const ownerLabel = formatPerson(person, currentUserPersonId).label;
+  const options = [
+    { value: "", label: "Unassigned" },
+    ...[...people]
+      .sort((left, right) =>
+        personSelectLabel(left, currentUserPersonId).localeCompare(
+          personSelectLabel(right, currentUserPersonId)
+        )
+      )
+      .map((item) => ({
+        value: item.id,
+        label: personSelectLabel(item, currentUserPersonId),
+      })),
+  ];
+
+  return (
+    <span className="project-detail-task-avatar justify-self-center">
+      <ProjectListFieldSelect
+        value={assigneeId ?? ""}
+        options={options}
+        emptyValue=""
+        searchable
+        appearance="icon"
+        disabled={disabled}
+        menuLabel="Owner"
+        searchPlaceholder="Search people…"
+        ariaLabel={person ? `Owner ${ownerLabel}` : "Set owner"}
+        title={person ? ownerLabel : "Set owner"}
+        triggerClassName="project-detail-task-owner-trigger"
+        leading={
+          <PersonAvatar
+            person={person}
+            size="sm"
+            className="h-5 w-5 text-[8px]"
+          />
+        }
+        renderOptionLeading={(option) => {
+          if (!option.value) return <PersonAvatar person={null} size="sm" />;
+          const match = people.find((item) => item.id === option.value) ?? null;
+          return <PersonAvatar person={match} size="sm" />;
+        }}
+        onChange={(next) => {
+          const nextId = next || null;
+          if (nextId === assigneeId) return;
+          onAssign(nextId);
+        }}
+      />
+    </span>
+  );
+}
+
 export function ProjectDetailTaskList({
   project,
   people,
@@ -92,7 +166,6 @@ export function ProjectDetailTaskList({
   onDeleteChild,
 }: ProjectDetailTaskListProps) {
   const dueGuard = useEnsureTaskDueWithinProject();
-  const { currentUserPersonId } = useCurrentUserPerson();
   const [contextDialog, setContextDialog] = useState<ContextDialogState | null>(
     null
   );
@@ -169,15 +242,6 @@ export function ProjectDetailTaskList({
         <ul className="m-0 list-none p-0">
           {ordered.map((task) => {
             const done = isClosedCollectionStatus(task.status);
-            const assignee =
-              people.find(
-                (person) =>
-                  person.id ===
-                  (task.assignee?.id ?? task.details?.assigneePersonNodeId)
-              ) ??
-              task.assignee ??
-              null;
-            const ownerLabel = formatPerson(assignee, currentUserPersonId).label;
             const completedLine = doneLabel(task);
             const statusKey = isTaskStatus(task.status) ? task.status : "active";
 
@@ -234,16 +298,14 @@ export function ProjectDetailTaskList({
                   />
                 </span>
 
-                <span
-                  className="project-detail-task-avatar justify-self-center"
-                  title={ownerLabel}
-                >
-                  <PersonAvatar
-                    person={assignee}
-                    size="sm"
-                    className="h-5 w-5 text-[8px]"
-                  />
-                </span>
+                <SelectTaskOwner
+                  task={task}
+                  people={people}
+                  disabled={isUpdatingChild}
+                  onAssign={(assigneePersonNodeId) =>
+                    onUpdateChild(task.id, { assigneePersonNodeId })
+                  }
+                />
 
                 <div className="min-w-0 justify-self-end">
                   <WorkDueDisplay value={task.details?.dueDate} hideLate={done} />

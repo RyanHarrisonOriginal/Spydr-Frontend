@@ -1,5 +1,14 @@
 import { describe, expect, it } from "vitest";
-import { mobilePrimaryTabs } from "./workspaceNav";
+import { mobilePrimaryTabs, outlookNavItems } from "./workspaceNav";
+
+describe("outlookNavItems", () => {
+  it("opens Calendar", () => {
+    expect(outlookNavItems[0]).toMatchObject({
+      label: "Calendar",
+      to: "/calendar",
+    });
+  });
+});
 
 describe("mobilePrimaryTabs", () => {
   it("treats nested work routes as the Work tab", () => {

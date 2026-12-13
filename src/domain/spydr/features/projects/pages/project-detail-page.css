@@ -336,6 +336,31 @@
   color: var(--muted-2);
 }
 
+.project-detail-task-avatar {
+  display: flex;
+  justify-content: center;
+}
+
+.project-detail-task-owner-trigger {
+  height: 1.25rem !important;
+  width: 1.25rem !important;
+  min-height: 0 !important;
+  padding: 0 !important;
+  border: 0 !important;
+  border-radius: 999px !important;
+  background: transparent !important;
+  box-shadow: none !important;
+  cursor: pointer;
+}
+
+.project-detail-task-owner-trigger:hover,
+.project-detail-task-owner-trigger:focus-visible,
+.project-detail-task-owner-trigger[data-state="open"] {
+  background: transparent !important;
+  box-shadow: 0 0 0 2px var(--line) !important;
+  outline: none;
+}
+
 .project-detail-task-row-done .project-detail-task-avatar {
   opacity: 0.6;
 }

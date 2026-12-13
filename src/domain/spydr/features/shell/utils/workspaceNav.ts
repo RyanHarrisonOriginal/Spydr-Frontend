@@ -2,10 +2,10 @@ import type { ComponentType } from "react";
 import {
   Archive,
   Bookmark,
+  CalendarDays,
   FileText,
   FolderKanban,
   GitBranch,
-  Inbox,
   LayoutDashboard,
   Lightbulb,
   Settings,
@@ -19,7 +19,7 @@ export interface WorkspaceNavItem {
 }
 
 export const outlookNavItems: WorkspaceNavItem[] = [
-  { icon: Inbox, label: "Inbox", disabled: true },
+  { to: "/calendar", icon: CalendarDays, label: "Calendar" },
 ];
 
 export const workspaceNavItems: WorkspaceNavItem[] = [
