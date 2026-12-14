@@ -8,6 +8,7 @@ import type {
 } from "@/domain/spydr/utils/types";
 import type { ProjectPersonaRole } from "@/domain/spydr/utils/projectPersonas";
 import { cn } from "@/lib/utils";
+import { BlockingTasksControl } from "@/domain/spydr/features/tasks/components/BlockingTasksControl";
 import { PersonSelect } from "./PersonSelect";
 import { ProjectAreaSelect } from "./ProjectAreaSelect";
 import { ProjectPrioritySelect } from "./ProjectPrioritySelect";
@@ -17,6 +18,7 @@ const propTriggerClass =
   "project-detail-prop-trigger h-auto min-h-0 w-full justify-start border-0 bg-transparent px-0 shadow-none hover:bg-transparent data-[state=open]:bg-transparent data-[state=open]:ring-0";
 
 interface ProjectDetailPropertiesProps {
+  projectId: string;
   status: string;
   priority: string;
   riskLevel: SpydrPriority;
@@ -54,6 +56,7 @@ function PropRow({
 }
 
 export function ProjectDetailProperties({
+  projectId,
   status,
   priority,
   riskLevel,
@@ -97,6 +100,14 @@ export function ProjectDetailProperties({
             disabled={isUpdatingStatus}
             quiet
             fitContent
+            className={propTriggerClass}
+          />
+        </PropRow>
+        <PropRow label="Blocking">
+          <BlockingTasksControl
+            blockerNodeId={projectId}
+            blockerKind="project"
+            projectId={projectId}
             className={propTriggerClass}
           />
         </PropRow>

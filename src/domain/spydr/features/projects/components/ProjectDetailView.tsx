@@ -626,6 +626,7 @@ export function ProjectDetailView({
         </div>
 
         <ProjectDetailProperties
+          projectId={project.id}
           status={project.status}
           priority={project.priority}
           riskLevel={detailForm.riskLevel}

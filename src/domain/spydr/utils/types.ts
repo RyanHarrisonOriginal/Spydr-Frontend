@@ -182,6 +182,7 @@ export type ProjectAreaNode = SpydrNode<"project_area", ProjectAreaDetails>;
 export interface TaskProjectRef {
   id: string;
   title: string;
+  nodeType?: "task" | "project";
 }
 
 export type TaskNode = SpydrNode<"task", TaskDetails> & {

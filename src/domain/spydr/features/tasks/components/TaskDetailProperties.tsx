@@ -16,6 +16,7 @@ import {
 } from "@/domain/spydr/utils/taskStatus";
 import { cn } from "@/lib/utils";
 import type { TaskDetailFormValues } from "../hooks/useTaskDetailPage";
+import { BlockingTasksControl } from "./BlockingTasksControl";
 import { TaskDueDateSelect } from "./TaskDueDateSelect";
 import { TaskStatusSelect } from "./TaskStatusSelect";
 
@@ -115,6 +116,15 @@ export function TaskDetailProperties({
             onChange={onStatusChange}
             quiet
             fitContent
+            className={propTriggerClass}
+          />
+        </PropRow>
+        <PropRow label="Blocking">
+          <BlockingTasksControl
+            blockerNodeId={excludeTaskId}
+            blockerKind="task"
+            projectId={form.projectNodeId || null}
+            excludeTaskId={excludeTaskId}
             className={propTriggerClass}
           />
         </PropRow>

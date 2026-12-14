@@ -2,6 +2,7 @@ import { Link } from "react-router-dom";
 import { format } from "date-fns";
 import { cleanPersonName } from "@/domain/spydr/utils/projectPersonas";
 import { parseCalendarDate } from "@/domain/spydr/utils/dateOnly";
+import { blockerPath } from "@/domain/spydr/utils/taskBlocker";
 import type { TaskNode } from "@/domain/spydr/utils/types";
 
 interface TaskStatusContextLineProps {
@@ -55,7 +56,10 @@ export function TaskStatusContextLine({
           blocked by{" "}
           {blockedById ? (
             <Link
-              to={`/tasks/${blockedById}`}
+              to={blockerPath({
+                id: blockedById,
+                nodeType: task.blockedBy?.nodeType,
+              })}
               className="text-[var(--fg-soft)] hover:text-[var(--fg)]"
             >
               {blockedByTitle || "task"}

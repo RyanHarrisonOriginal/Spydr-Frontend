@@ -206,6 +206,11 @@ export const spydrApi = {
     get: (taskId: string) => apiRequest<TaskNode>(`/tasks/${taskId}`),
     update: (taskId: string, input: UpdateTaskInput) =>
       apiRequest<TaskNode>(`/tasks/${taskId}`, { method: "PATCH", body: input }),
+    setBlocking: (blockerNodeId: string, taskIds: string[]) =>
+      apiRequest<{ taskIds: string[] }>(`/tasks/blocking/${blockerNodeId}`, {
+        method: "PUT",
+        body: { taskIds },
+      }),
     delete: (taskId: string) =>
       apiRequest<void>(`/tasks/${taskId}`, { method: "DELETE" }),
   },

@@ -16,6 +16,7 @@ import type { LogConfig } from "@/domain/spydr/features/log/types";
 import { dueFromValue } from "@/domain/spydr/features/work/components/WorkDueDisplay";
 import { isClosedCollectionStatus } from "@/domain/spydr/utils/collectionVisibility";
 import { cleanDisplayName } from "@/domain/spydr/utils/projectPersonas";
+import { blockerPath } from "@/domain/spydr/utils/taskBlocker";
 import { parseTaskNoteEntries } from "@/domain/spydr/utils/taskNotes";
 import {
   isTaskStatus,
@@ -495,7 +496,14 @@ export function TaskDetailView({
                     <span>
                       Blocked by{" "}
                       {blockedById ? (
-                        <Link to={`/tasks/${blockedById}`}>{blockedByTitle}</Link>
+                        <Link
+                          to={blockerPath({
+                            id: blockedById,
+                            nodeType: task.blockedBy?.nodeType,
+                          })}
+                        >
+                          {blockedByTitle}
+                        </Link>
                       ) : (
                         <span>not set</span>
                       )}

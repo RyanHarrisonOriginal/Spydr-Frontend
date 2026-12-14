@@ -20,6 +20,7 @@ export type WorkGridKind = "project" | "task";
 export interface WorkGridBlockerRef {
   id: string;
   title: string;
+  nodeType?: "task" | "project";
 }
 
 export interface WorkGridRow {
@@ -41,6 +42,7 @@ export interface WorkGridRow {
   /** Task: blocking task id when status is blocked. */
   blockedById: string | null;
   blockedByTitle: string | null;
+  blockedByNodeType: "task" | "project" | null;
   /** Task: free-text waiting note. */
   waitingNote: string | null;
   /** Project: count of open blocked tasks. */
@@ -238,19 +240,25 @@ function projectBlockedSummary(tasks: TaskNode[]) {
   const blocked = tasks.filter(
     (task) => task.status === "blocked" && !isClosedCollectionStatus(task.status)
   );
-  const blockers = new Map<string, string>();
+  const blockers = new Map<string, { title: string; nodeType?: "task" | "project" }>();
   for (const task of blocked) {
     const id = task.blockedBy?.id ?? task.details?.blockedByNodeId ?? null;
     if (!id) continue;
     const title = task.blockedBy?.title?.trim() || "task";
-    if (!blockers.has(id)) blockers.set(id, title);
+    if (!blockers.has(id)) {
+      blockers.set(id, { title, nodeType: task.blockedBy?.nodeType });
+    }
   }
   const entries = [...blockers.entries()];
   const first = entries[0];
   return {
     blockedOpenCount: blocked.length,
     blockedFirstBlocker: first
-      ? { id: first[0], title: first[1] }
+      ? {
+          id: first[0],
+          title: first[1].title,
+          ...(first[1].nodeType ? { nodeType: first[1].nodeType } : {}),
+        }
       : null,
     blockedExtraBlockers: Math.max(0, entries.length - 1),
   };
@@ -279,6 +287,7 @@ function projectRow(
     updatedAt: project.updatedAt,
     blockedById: null,
     blockedByTitle: null,
+    blockedByNodeType: null,
     waitingNote: null,
     ...progress,
     ...blocked,
@@ -306,6 +315,8 @@ function taskRow(task: TaskNode): WorkGridRow {
     blockedById: task.status === "blocked" ? blockedById : null,
     blockedByTitle:
       task.status === "blocked" ? task.blockedBy?.title ?? null : null,
+    blockedByNodeType:
+      task.status === "blocked" ? task.blockedBy?.nodeType ?? null : null,
     waitingNote:
       task.status === "waiting" ? task.details?.waitingNote ?? null : null,
     blockedOpenCount: 0,

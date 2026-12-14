@@ -14,6 +14,7 @@ import {
   type RefObject,
 } from "react";
 import { Link } from "react-router-dom";
+import { blockerPath } from "@/domain/spydr/utils/taskBlocker";
 import {
   Grid,
   HeaderMenu,
@@ -151,7 +152,10 @@ function BlockerContext({ row }: { row: WorkGridRow }) {
         <span className="work-grid-blocker work-grid-blocker-task">
           blocked by{" "}
           <Link
-            to={`/tasks/${row.blockedById}`}
+            to={blockerPath({
+              id: row.blockedById,
+              nodeType: row.blockedByNodeType,
+            })}
             className="work-grid-blocker-link"
             onMouseDown={stopGridPointer}
           >
@@ -182,7 +186,7 @@ function BlockerContext({ row }: { row: WorkGridRow }) {
             {" "}
             by{" "}
             <Link
-              to={`/tasks/${first.id}`}
+              to={blockerPath(first)}
               className="work-grid-blocker-link"
               onMouseDown={stopGridPointer}
             >
