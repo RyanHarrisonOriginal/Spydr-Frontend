@@ -623,6 +623,7 @@ function NestedTaskRow({
           appearance="icon"
           className="h-7 w-7"
           excludeTaskId={task.id}
+          projectId={project.id}
           onChange={(change) => {
             if (change.status !== task.status) onStatusChange?.(task.id, change);
           }}
@@ -653,6 +654,7 @@ function NestedTaskRow({
         disabled={!onStatusChange || busy}
         className="w-full min-w-0"
         excludeTaskId={task.id}
+        projectId={project.id}
         onChange={(change) => {
           if (change.status !== task.status) onStatusChange?.(task.id, change);
         }}

@@ -111,6 +111,7 @@ export function TaskDetailProperties({
           <TaskStatusSelect
             value={statusValue}
             excludeTaskId={excludeTaskId}
+            projectId={form.projectNodeId || null}
             onChange={onStatusChange}
             quiet
             fitContent

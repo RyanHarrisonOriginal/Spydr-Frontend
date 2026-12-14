@@ -138,6 +138,7 @@ export function TaskDetailView({
     cleanDisplayName(form.title) ||
     cleanDisplayName(task.title) ||
     "Untitled task";
+  const currentProjectId = form.projectNodeId || task.project?.id || null;
   const selectedProject =
     projects.find((project) => project.id === form.projectNodeId) ??
     (task.project
@@ -416,6 +417,7 @@ export function TaskDetailView({
             <TaskStatusSelect
               value={statusValue}
               excludeTaskId={task.id}
+              projectId={currentProjectId}
               onChange={applyStatus}
               quiet
               fitContent
@@ -640,6 +642,7 @@ export function TaskDetailView({
           open
           status={form.status}
           excludeTaskId={task.id}
+          projectId={currentProjectId}
           initialBlockedByTaskId={form.blockedByTaskId}
           initialFollowUpAt={form.followUpAt}
           initialWaitingNote={form.waitingNote}

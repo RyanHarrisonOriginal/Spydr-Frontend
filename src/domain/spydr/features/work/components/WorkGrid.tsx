@@ -445,6 +445,7 @@ function StatusCell({ row }: ICellProps) {
           fitContent
           quiet
           excludeTaskId={workRow.id}
+          projectId={workRow.projectId || null}
           onChange={(change) => handlers.onTaskStatus(workRow.id, change)}
         />
       )}

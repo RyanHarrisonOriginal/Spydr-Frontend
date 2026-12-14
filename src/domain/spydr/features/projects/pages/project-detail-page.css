@@ -442,6 +442,52 @@
   background: transparent !important;
 }
 
+.project-detail-task-due {
+  display: flex;
+  width: 100%;
+  min-width: 0;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 8px;
+}
+
+.project-detail-task-due-trigger {
+  height: auto !important;
+  min-height: 0 !important;
+  width: auto !important;
+  max-width: 100%;
+  justify-content: flex-end !important;
+  border: 0 !important;
+  border-radius: 6px !important;
+  background: transparent !important;
+  box-shadow: none !important;
+  padding: 2px 4px !important;
+}
+
+.project-detail-task-due-trigger span {
+  font-family: var(--font-mono) !important;
+  font-size: 12px !important;
+  font-style: normal !important;
+  font-variant-numeric: tabular-nums;
+  color: var(--fg-soft) !important;
+}
+
+.project-detail-task-due-empty span {
+  color: var(--faint) !important;
+}
+
+.project-detail-task-due-trigger:hover,
+.project-detail-task-due-trigger:focus-visible,
+.project-detail-task-due-trigger[data-state="open"] {
+  background: var(--surface-hover) !important;
+  box-shadow: none !important;
+  outline: none;
+}
+
+.project-detail-task-row-done .project-detail-task-due-trigger span {
+  color: var(--muted-2) !important;
+}
+
 .project-detail-task-actions {
   display: flex;
   align-items: center;

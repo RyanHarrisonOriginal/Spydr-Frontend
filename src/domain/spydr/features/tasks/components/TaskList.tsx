@@ -222,6 +222,7 @@ function TaskRow({
             appearance="icon"
             className="h-7 w-7"
             excludeTaskId={task.id}
+            projectId={task.project?.id}
             onChange={(change) => {
               if (change.status !== task.status) {
                 onStatusChange(task.id, change);
@@ -302,6 +303,7 @@ function TaskRow({
         disabled={isUpdating}
         className="w-full"
         excludeTaskId={task.id}
+        projectId={task.project?.id}
         onChange={(change) => {
           if (change.status !== task.status) {
             onStatusChange(task.id, change);

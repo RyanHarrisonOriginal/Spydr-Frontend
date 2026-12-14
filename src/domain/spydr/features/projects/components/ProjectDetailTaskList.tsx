@@ -14,7 +14,7 @@ import {
   personSelectLabel,
 } from "@/domain/spydr/features/people/components/PersonIdentity";
 import { ProjectListFieldSelect } from "./ProjectListFieldSelect";
-import { WorkDueDisplay } from "@/domain/spydr/features/work/components/WorkDueDisplay";
+import { dueFromValue } from "@/domain/spydr/features/work/components/WorkDueDisplay";
 import { TaskDueDateSelect } from "@/domain/spydr/features/tasks/components/TaskDueDateSelect";
 import { TaskStatusContextDialog } from "@/domain/spydr/features/tasks/components/TaskStatusContextDialog";
 import { TaskStatusContextLine } from "@/domain/spydr/features/tasks/components/TaskStatusContextLine";
@@ -189,6 +189,12 @@ export function ProjectDetailTaskList({
     applyStatus(task, { status: done ? "active" : "completed" });
   };
 
+  const updateTaskDueDate = (task: TaskNode, dueDate: string | null) => {
+    const current = task.details?.dueDate?.slice(0, 10) || null;
+    if (dueDate === current) return;
+    onUpdateChild(task.id, { dueDate });
+  };
+
   return (
     <div>
       <form
@@ -244,6 +250,8 @@ export function ProjectDetailTaskList({
             const done = isClosedCollectionStatus(task.status);
             const completedLine = doneLabel(task);
             const statusKey = isTaskStatus(task.status) ? task.status : "active";
+            const due = dueFromValue(task.details?.dueDate);
+            const showRelative = Boolean(due.label) && (!due.overdue || !done);
 
             return (
               <li
@@ -293,6 +301,7 @@ export function ProjectDetailTaskList({
                     quiet
                     fitContent
                     excludeTaskId={task.id}
+                    projectId={project.id}
                     onChange={(change) => applyStatus(task, change)}
                     className="project-detail-task-status-select"
                   />
@@ -307,8 +316,32 @@ export function ProjectDetailTaskList({
                   }
                 />
 
-                <div className="min-w-0 justify-self-end">
-                  <WorkDueDisplay value={task.details?.dueDate} hideLate={done} />
+                <div className="project-detail-task-due">
+                  {showRelative ? (
+                    <span
+                      className={cn(
+                        "work-grid-due-relative",
+                        due.overdue && "work-grid-due-relative-late"
+                      )}
+                    >
+                      {due.label}
+                    </span>
+                  ) : null}
+                  <TaskDueDateSelect
+                    value={task.details?.dueDate?.slice(0, 10) || null}
+                    disabled={isUpdatingChild}
+                    variant="compact"
+                    placeholder="no date"
+                    showIcon={false}
+                    showChevron={false}
+                    fitContent
+                    project={project}
+                    className={cn(
+                      "project-detail-task-due-trigger",
+                      !task.details?.dueDate && "project-detail-task-due-empty"
+                    )}
+                    onChange={(dueDate) => updateTaskDueDate(task, dueDate)}
+                  />
                 </div>
 
                 <div className="project-detail-task-actions">
@@ -382,6 +415,7 @@ export function ProjectDetailTaskList({
           open
           status={contextDialog.status}
           excludeTaskId={contextDialog.task.id}
+          projectId={project.id}
           initialBlockedByTaskId={
             contextDialog.task.blockedBy?.id ??
             contextDialog.task.details?.blockedByNodeId

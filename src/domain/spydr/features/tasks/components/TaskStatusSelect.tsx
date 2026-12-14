@@ -50,6 +50,8 @@ interface TaskStatusSelectProps {
   wrapLabel?: boolean;
   quiet?: boolean;
   excludeTaskId?: string;
+  /** Project that owns this task. The blocked-by picker opens on it. */
+  projectId?: string | null;
   /** When false, blocked and waiting commit immediately so the parent can collect context inline. */
   collectContext?: boolean;
 }
@@ -64,6 +66,7 @@ export function TaskStatusSelect({
   wrapLabel = false,
   quiet = false,
   excludeTaskId,
+  projectId,
   collectContext = true,
 }: TaskStatusSelectProps) {
   const [pendingStatus, setPendingStatus] = useState<Extract<TaskStatus, "blocked" | "waiting"> | null>(
@@ -115,6 +118,7 @@ export function TaskStatusSelect({
           open
           status={pendingStatus}
           excludeTaskId={excludeTaskId}
+          projectId={projectId}
           onOpenChange={(open) => {
             if (!open) setPendingStatus(null);
           }}
